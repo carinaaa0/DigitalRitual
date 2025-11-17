@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Ritual — Scene 3</title>
+
+  <style>
+    body {
+      margin: 0;
+      background: #ffffff;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: "Helvetica Neue", sans-serif;
+      overflow: hidden;
+      cursor: none;
+      transition: background 1s ease;
+    }
+
+    .custom-cursor {
+      position: fixed;
+      top: 0; left: 0;
+      transform: translate3d(-50%, -50%, 0);
+      pointer-events: none;
+      z-index: 10000;
+      will-change: transform;
+    }
+    .custom-cursor-inner {
+      width: 40px;
+      height: 40px;
+      background: url("Untitled-12.png") no-repeat center center / contain;
+      transition: transform 120ms ease;
+    }
+
+    .about-image {
+      position: absolute;
+      top: 1vh;
+      left: 1vw;
+      width: 3vw;
+      max-width: 80px;
+      z-index: 5;
+    }
+
+    .corner-image {
+      position: fixed;
+      top: 1vh;
+      right: 1vw;
+      width: 20.5vw;
+      max-width: 600px;
+      z-index: 5;
+      opacity: 0.9;
+    }
+
+    .popup-overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 120ms ease-out;
+      z-index: 9999;
+    }
+    .popup-overlay.active { opacity: 1; pointer-events: all; }
+
+    .popup-image {
+      width: 98vw;
+      height: auto;
+      transform: scale(.98);
+      transition: transform 120ms ease-out;
+    }
+    .popup-overlay.active .popup-image {
+      transform: scale(1);
+    }
+
+    .idle-hint {
+      position: fixed;
+      background: rgba(253, 254, 173, 0.78);
+      padding: 0.7em 1em;
+      font-size: 0.6rem;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      z-index: 10001;
+      pointer-events: none;
+    }
+    .idle-hint.show { opacity: 1; }
+
+    @keyframes backgroundPulseFast { 0%,100%{background:#fff;} 50%{background:#fffd8d;} }
+    @keyframes screenShakeHard {
+      0%,100% { transform:translate(0,0); }
+      25% { transform:translate(4px,-4px); }
+      50% { transform:translate(-3px,3px); }
+      75% { transform:translate(3px,-2px); }
+    }
+    @keyframes flicker { 0%,100%{opacity:1;} 50%{opacity:.4;} }
+
+    body.panic1 { animation: backgroundPulseFast 0.7s infinite; }
+    body.panic2 { animation: backgroundPulseFast 0.6s infinite; }
+    body.panic3 { animation: backgroundPulseFast 0.5s infinite, screenShakeHard 0.3s infinite; }
+    body.panic4 { animation: flicker 0.25s infinite; }
+
+    .spawned-img {
+      position: fixed;
+      width: 30vw;
+      max-width: 620px;
+      opacity: 0;
+      animation: fadeIn 0.3s forwards;
+      z-index: 999999;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity:0; transform:scale(0.6); }
+      to   { opacity:1; transform:scale(1); }
+    }
+
+    @keyframes floatSoft {
+      0%   { transform: translate(-50%, 0px); }
+      50%  { transform: translate(-50%, -18px); }
+      100% { transform: translate(-50%, 0px); }
+    }
+
+    /* ✦ Scroll-fly images */
+    .scroll-fly {
+      position: fixed;
+      bottom: -20vh;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 999999;
+      animation: flyUp 1.8s ease-out forwards;
+    }
+
+    @keyframes flyUp {
+      0% {
+        transform: translateY(0) scale(0.9);
+        opacity: 0;
+      }
+      20% { opacity: 1; }
+      60% {
+        transform: translateY(-50vh) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-80vh) scale(1);
+        opacity: 0;
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- SOUND for scroll-fly -->
+  <audio id="scrollFlySound" src="mixkit-select-click-1109.wav" preload="auto"></audio>
+
+  <!-- UI -->
+  <img src="WebP/Asset 2@600x.webp" class="about-image" id="aboutBtn">
+  <img src="WebP/Asset 19@600x.webp" class="corner-image" id="cornerImage">
+
+  <!-- Scroll-moving main image -->
+  <img src="PNG/Asset 77@600x.png" id="scrollImage"
+       style="
+         position:absolute;
+         top:280%;
+         left:50%;
+         transform:translate(-50%, -50%);
+         width:40vw;
+         max-width:500px;
+         z-index:20;
+         pointer-events:none;
+         transition:transform 0.1s ease-out;
+       ">
+
+  <!-- Floating lower center -->
+  <img src="WebP/Asset 65 (2)@600x.webp" id="lowerCenter"
+       style="
+         position:absolute;
+         bottom:2vh;
+         left:50%;
+         width:130vw;
+         max-width:950px;
+         z-index:9999;
+         pointer-events:none;
+         animation: floatSoft 4s ease-in-out infinite;
+         transform:translate(-50%,0);
+       ">
+
+  <!-- POPUP -->
+  <div class="popup-overlay" id="popup">
+    <img src="WebP/Asset 11@600x.webp" class="popup-image">
+  </div>
+
+  <!-- Cursor + hint -->
+  <div class="custom-cursor"><div class="custom-cursor-inner"></div></div>
+  <div class="idle-hint">♡ I missed you ♡</div>
+
+
+<script>
+
+/* POPUP */
+const aboutBtn=document.getElementById("aboutBtn");
+const popup=document.getElementById("popup");
+aboutBtn.addEventListener("click",()=>popup.classList.add("active"));
+popup.addEventListener("click",e=>{ if(e.target===popup)popup.classList.remove("active"); });
+
+/* CURSOR */
+const cursor=document.querySelector(".custom-cursor");
+document.addEventListener("mousemove",e=>{
+  cursor.style.transform=`translate(${e.clientX}px, ${e.clientY}px)`;
+});
+
+/* HINT FOLLOW */
+const hint=document.querySelector(".idle-hint");
+document.addEventListener("mousemove",e=>{
+  hint.style.left=(e.clientX+40)+"px";
+  hint.style.top=(e.clientY-30)+"px";
+});
+
+/* IDLE HINT + PANIC */
+let idleTimer;
+
+function inPanic(){
+  return (
+    document.body.classList.contains("panic1") ||
+    document.body.classList.contains("panic2") ||
+    document.body.classList.contains("panic3") ||
+    document.body.classList.contains("panic4")
+  );
+}
+
+const hintMessages=[
+  "♡ I missed you ♡","Where did you go?","You left me waiting for so long...",
+  "Finally, you came back!","You were gone too long ♡",
+  "Never leave me again!","You stay longer each time"
+];
+
+const panicHints=[
+  "Why did you leave me?","It’s getting darker here...","Don’t abandon me...",
+  "Please move...","I’m scared when you’re gone","Everything feels empty...",
+  "You promised you'd stay..."
+];
+
+function showHint(){
+  hint.textContent = inPanic()
+    ? panicHints[Math.floor(Math.random()*panicHints.length)]
+    : hintMessages[Math.floor(Math.random()*hintMessages.length)];
+  hint.classList.add("show");
+}
+
+function hideHint(){ hint.classList.remove("show"); }
+
+function resetTimer(){
+  hideHint();
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(showHint, inPanic()?400:1000);
+}
+
+["mousemove","click","keydown","touchstart","wheel","touchmove"]
+  .forEach(evt=>document.addEventListener(evt, resetTimer, {passive:true}));
+
+resetTimer();
+
+/* PANIC SYSTEM */
+(function(){
+  const body=document.body;
+  let idleTime=0;
+
+  function reset(){
+    idleTime=0;
+    body.classList.remove("panic1","panic2","panic3","panic4");
+    hint.classList.remove("show");
+    removeAllSpawnedImages();
+  }
+
+  function escalate(){
+    idleTime++;
+
+    if(idleTime===10){ body.classList.add("panic1"); showHint(); }
+    if(idleTime===15){ body.classList.replace("panic1","panic2"); }
+    if(idleTime===25){ body.classList.replace("panic2","panic3"); }
+    if(idleTime===35){
+      body.classList.add("panic4");
+      hint.textContent="PLEASE... come back.";
+      hint.classList.add("show");
+    }
+  }
+
+  ["mousemove","click","keydown","touchstart","wheel","touchmove"]
+    .forEach(evt=>document.addEventListener(evt, reset, {passive:true}));
+
+  setInterval(escalate,1000);
+})();
+
+/* PANIC IMAGE SPAWNER */
+const spawnImages=[
+  "WebP/Asset 49@600x.webp",
+  "WebP/Asset 51@600x.webp",
+  "WebP/Asset 52@600x.webp",
+  "WebP/Asset 53@600x.webp"
+];
+
+let spawnInterval=null;
+let spawnedCount=0;
+const maxSpawn=120;
+
+function startSpawnLoop(){
+  if(spawnInterval)return;
+  spawnInterval=setInterval(()=>{
+    if(spawnedCount>=maxSpawn)return;
+    for(let i=0;i<4;i++)spawnRandomImage();
+  },300);
+}
+function stopSpawnLoop(){ clearInterval(spawnInterval); spawnInterval=null; }
+
+function spawnRandomImage(){
+  const img=document.createElement("img");
+  img.src=spawnImages[Math.floor(Math.random()*spawnImages.length)];
+  img.classList.add("spawned-img");
+
+  img.onload=()=>{
+    img.style.left=Math.random()*window.innerWidth+"px";
+    img.style.top =Math.random()*window.innerHeight+"px";
+  };
+
+  document.body.appendChild(img);
+  spawnedCount++;
+}
+
+function removeAllSpawnedImages(){
+  document.querySelectorAll(".spawned-img").forEach(img=>{
+    img.style.opacity="0";
+    setTimeout(()=>img.remove(),200);
+  });
+  spawnedCount=0;
+}
+
+const panicObserver=new MutationObserver(()=>{
+  if(document.body.classList.contains("panic2"))startSpawnLoop();
+  else stopSpawnLoop();
+});
+panicObserver.observe(document.body,{attributes:true});
+
+/* SCROLL MOVE MAIN IMAGE */
+const scrollImg=document.getElementById("scrollImage");
+let scrollPos=0;
+const minScroll=-3500, maxScroll=0, scrollSpeed=0.55;
+
+function updateScrollImage(){
+  scrollImg.style.transform=`translate(-50%, calc(-50% + ${scrollPos}px))`;
+}
+
+window.addEventListener("wheel",(e)=>{
+  e.preventDefault();
+  scrollPos -= e.deltaY*scrollSpeed;
+  scrollPos=Math.max(minScroll, Math.min(maxScroll, scrollPos));
+  updateScrollImage();
+},{passive:false});
+
+let startY=null;
+window.addEventListener("touchstart",e=>startY=e.touches[0].clientY);
+window.addEventListener("touchmove",e=>{
+  const diff=e.touches[0].clientY-startY;
+  scrollPos += diff*1.5;
+  scrollPos=Math.max(minScroll, Math.min(maxScroll, scrollPos));
+  updateScrollImage();
+  startY=e.touches[0].clientY;
+});
+window.addEventListener("touchend",()=>startY=null);
+
+/* ----------------------------------------------------
+   ✦ SCROLL-FLY IMAGES + SOUND
+---------------------------------------------------- */
+
+const flyImages=[
+  "roses/ice-rose.gif",
+  "WebP/Asset 67@600x.webp",
+  "WebP/Asset 67 (2)@600x.webp",
+  "WebP/Asset 67@600x.webp",
+  "roses/ice-rose.gif"
+];
+
+const scrollSound=document.getElementById("scrollFlySound");
+scrollSound.volume=0.45;
+
+function spawnFlyUpImage(){
+  const img=document.createElement("img");
+  img.src=flyImages[Math.floor(Math.random()*flyImages.length)];
+  img.classList.add("scroll-fly");
+
+  img.style.left = Math.random()*80 + 10 + "vw";
+  img.style.width = (Math.random()*12 + 4) + "vw";
+  img.style.transform = `rotate(${Math.random()*40 - 20}deg)`;
+
+  document.body.appendChild(img);
+
+  setTimeout(()=>img.remove(),2000);
+}
+
+let scrollCooldown=false;
+
+function onScrollFly(){
+  if(scrollCooldown)return;
+  scrollCooldown=true;
+
+  scrollSound.currentTime=0;
+  scrollSound.play();
+
+  const count=Math.floor(Math.random()*3)+2;
+  for(let i=0;i<count;i++){
+    setTimeout(spawnFlyUpImage, i*120);
+  }
+
+  setTimeout(()=>scrollCooldown=false,800);
+
+}
+
+window.addEventListener("wheel", onScrollFly, {passive:true});
+window.addEventListener("touchmove", onScrollFly, {passive:true});
+
+</script>
+
+</body>
+</html>

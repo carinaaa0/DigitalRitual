@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Ritual</title>
+  <link rel="preload" as="image" href="WebP/Asset 11@600x.webp">
+  <link rel="preload" as="image" href="WebP/Asset-RightCorner-After.webp">
+
+  <style>
+    body {
+      margin: 0;
+      background: #ffffff;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      font-family: "Helvetica Neue", sans-serif;
+      overflow: hidden;
+      cursor: none;
+      transition: background 1s ease;
+    }
+
+    /* --- Custom Cursor --- */
+    .custom-cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      transform: translate3d(-50%, -50%, 0);
+      pointer-events: none;
+      z-index: 10000;
+      will-change: transform;
+    }
+
+    .custom-cursor-inner {
+      width: 40px;
+      height: 40px;
+      background: url("Untitled-12.png") no-repeat center center / contain;
+      transform: scale(1);
+      transition: transform 150ms ease;
+    }
+
+    .custom-cursor.active .custom-cursor-inner {
+      transform: scale(1.5);
+    }
+
+    /* --- Candle wrapper --- */
+    .candle-wrap {
+      position: absolute;
+      width: 8vw;
+      aspect-ratio: 1/1.6;
+      transition: width .4s ease, top .4s ease, left .4s ease, right .4s ease, bottom .4s ease;
+      z-index: 2;
+    }
+
+    @keyframes candleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-1vh); }
+    }
+
+    .candle-wrap:hover:not(.lit) .candle-img {
+      animation: candleFloat 2.2s ease-in-out infinite;
+    }
+    .candle-wrap.lit .candle-img {
+      animation: candleFloat 2.2s ease-in-out infinite;
+    }
+
+    .candle-img {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+
+    .candle-off { opacity: 1; transition: opacity .35s ease; }
+    .candle-on  { opacity: 0; transition: opacity .35s ease; }
+    .candle-wrap.lit .candle-off { opacity: 0; }
+    .candle-wrap.lit .candle-on  { opacity: 1; }
+
+    .top { top: 6vh; left: 50%; transform: translateX(-50%); }
+    .left { left: 10vw; top: 45%; transform: translateY(-50%); }
+    .right { right: 10vw; top: 45%; transform: translateY(-50%); }
+    .bottom { bottom: 7vh; left: 50%; transform: translateX(-50%); }
+
+    .candle-wrap.lit.top { width: 9.5vw; top: 4vh; }
+    .candle-wrap.lit.left { width: 9.5vw; left: 9.3vw; }
+    .candle-wrap.lit.right { width: 9.5vw; right: 9.3vw; }
+    .candle-wrap.lit.bottom { width: 9.5vw; bottom: 5vh; }
+
+    /* --- Center images --- */
+    .center-image, .indication1 { opacity: 1; transition: opacity 0.5s ease; }
+    .fade-out { opacity: 0 !important; }
+
+    .center-image {
+      position: absolute;
+      top: 55.5%;
+      left: 51%;
+      transform: translate(-50%, -50%);
+      width: 70vw;
+      max-height: 80vh;
+      object-fit: contain;
+      z-index: 9999;
+      pointer-events: none;
+    }
+
+    .new-image {
+      position: absolute;
+      top: 48.5%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 45vw;
+      max-height: 80vh;
+      object-fit: contain;
+      z-index: 9999;
+      opacity: 0;
+      transition: opacity 1.5s ease, transform 180ms ease;
+      cursor: none;
+      pointer-events: auto;
+    }
+
+    .new-image.visible { opacity: 1; pointer-events: auto; }
+    .new-image.moved { left: 15%; z-index: 9999; }
+    .new-image.fade-in { opacity: 1; }
+    .new-image.clickable { pointer-events: auto; cursor: none; }
+
+    /* --- Word-def1 --- */
+    .word-def1 {
+      position: absolute;
+      top: 53%;
+      left: -12.5%;
+      transform: translate(-50%, -50%);
+      width: 70vw;
+      max-height: 80vh;
+      object-fit: contain;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 5;
+      transition: opacity 1.5s ease, left 1.5s ease;
+    }
+    .word-def1.visible { opacity: 1; pointer-events: auto; }
+    .word-def1.moved { left: 15%; z-index: 9999; }
+
+    /* --- Instruction text --- */
+    .indication1 {
+      position: fixed;
+      bottom: 2vh;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 13vw;
+      max-width: 400px;
+      height: auto;
+      z-index: 9998;
+      opacity: 0.9;
+      pointer-events: none;
+      transition: opacity 1s ease;
+    }
+
+    .about-image {
+      position: absolute;
+      top: 1vh;
+      left: 1vw;
+      width: 3vw;
+      max-width: 80px;
+      height: auto;
+      z-index: 5;
+      transition: transform 0.1s ease;
+      cursor: none;
+      pointer-events: auto;
+    }
+    .about-image:hover { transform: scale(1.1); }
+
+    .corner-image {
+      position: fixed;
+      top: 1vh;
+      right: 1vw;
+      width: 20.5vw;
+      max-width: 600px;
+      height: auto;
+      z-index: 5;
+      opacity: 0.9;
+      cursor: none;
+      pointer-events: auto;
+      transition: transform 0.15s ease, opacity 0.3s ease;
+    }
+    .corner-image:hover { transform: scale(1.1); opacity: 1; }
+
+    /* Popup */
+    .popup-overlay {
+      position: fixed; inset: 0;
+      display:flex; justify-content:center; align-items:center;
+      opacity:0; pointer-events:none;
+      transition:opacity 120ms ease-out;
+      z-index:9999;
+    }
+    .popup-overlay.active { opacity:1; pointer-events:all; }
+    .popup-image {
+      width:98vw; max-width:600vw; height:auto;
+      transform:scale(.98);
+      transition:transform 120ms ease-out;
+    }
+    .popup-overlay.active .popup-image { transform:scale(1); }
+
+    /* Hint bubble */
+    .idle-hint {
+      position: fixed;
+      background: rgba(253, 254, 173, 0.78);
+      padding: 0.7em 1em;
+      font-size: 0.6rem;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      z-index: 10001;
+      pointer-events: none;
+    }
+    .idle-hint.show { opacity: 1; }
+
+    /* Panic animations */
+    @keyframes backgroundPulseFast {
+      0%,100% { background-color: #ffffff; }
+      50% { background-color: #fffd8d; }
+    }
+
+    @keyframes screenShakeHard {
+      0%,100% { transform: translate(0,0); }
+      25% { transform: translate(4px,-4px); }
+      50% { transform: translate(-3px,3px); }
+      75% { transform: translate(3px,-2px); }
+    }
+
+    body.panic1 { animation: backgroundPulseFast 0.7s infinite; }
+    body.panic2 { animation: backgroundPulseFast 0.6s infinite; }
+    body.panic3 { animation: backgroundPulseFast 0.5s infinite, screenShakeHard 0.3s infinite; }
+
+    @keyframes flicker {
+      0%,100% { opacity:1; }
+      50% { opacity:0.4; }
+    }
+    body.panic4 { animation: flicker 0.25s infinite; }
+
+    /* Spawned images */
+    .spawned-img {
+      position: fixed;
+      width: 30vw;
+      max-width: 620px;
+      opacity: 0;
+      animation: fadeIn 0.3s forwards;
+      z-index: 999999;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.6); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- MAIN IMAGES -->
+  <img src="WebP/Asset 28@600x.webp" class="center-image" id="centerTitle">
+  <img src="WebP/Asset 15@600x.webp" class="new-image" id="newImage">
+  <img src="WebP/Asset 39@600x.webp" class="word-def1" id="word-def1">
+  <img src="WebP/Asset 12@600x.webp" class="indication1" id="instructionText">
+  <img src="WebP/Asset 2@600x.webp" class="about-image" id="aboutBtn">
+  <img src="WebP/Asset 17@600x.webp" class="corner-image" id="cornerImage">
+
+  <!-- POPUP -->
+  <div class="popup-overlay" id="popup">
+    <img src="WebP/Asset 11@600x.webp" class="popup-image">
+  </div>
+
+  <!-- CANDLES -->
+  <div class="candle-wrap top">
+    <img src="WebP/Asset 6@600x.webp" class="candle-img candle-off">
+    <img src="WebP/Asset 3@600x.webp" class="candle-img candle-on">
+  </div>
+
+  <div class="candle-wrap left">
+    <img src="WebP/Asset 6@600x.webp" class="candle-img candle-off">
+    <img src="WebP/Asset 3@600x.webp" class="candle-img candle-on">
+  </div>
+
+  <div class="candle-wrap right">
+    <img src="WebP/Asset 6@600x.webp" class="candle-img candle-off">
+    <img src="WebP/Asset 3@600x.webp" class="candle-img candle-on">
+  </div>
+
+  <div class="candle-wrap bottom">
+    <img src="WebP/Asset 6@600x.webp" class="candle-img candle-off">
+    <img src="WebP/Asset 3@600x.webp" class="candle-img candle-on">
+  </div>
+
+  <!-- Cursor + Hint -->
+  <div class="custom-cursor"><div class="custom-cursor-inner"></div></div>
+  <div class="idle-hint">♡ I missed you ♡</div>
+
+  <!-- AUDIO -->
+  <audio id="appearSound" src="iphone_message_tone.mp3" preload="auto"></audio>
+  <audio id="candleSound" src="booom.mp3" preload="auto"></audio>
+
+<script>
+    const aboutBtn = document.getElementById("aboutBtn");
+    const popup = document.getElementById("popup");
+    aboutBtn.addEventListener("click", () => popup.classList.add("active"));
+    popup.addEventListener("click",e=>{if(e.target===popup)popup.classList.remove("active");});
+
+    const cursor = document.querySelector(".custom-cursor");
+    const centerTitle = document.getElementById("centerTitle");
+    const instructionText = document.getElementById("instructionText");
+    const newImage = document.getElementById("newImage");
+    const cornerImage = document.getElementById("cornerImage");
+    const wordDef1 = document.getElementById("word-def1");
+
+    const CORNER_REPLACEMENT_SRC = "WebP/Asset 25@600x.webp";
+    const DELAY_MS = 2500;
+    const NEW_IMAGE_DELAY = 300;
+
+    document.addEventListener("mousemove", e => {
+      cursor.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+    });
+
+    /* -----------------------------------
+         C A N D L E    C L I C K S
+       ----------------------------------- */
+    const candles = document.querySelectorAll(".candle-wrap");
+    const total = candles.length;
+
+    candles.forEach(c => {
+
+      c.addEventListener("mouseenter", () => cursor.classList.add("active"));
+      c.addEventListener("mouseleave", () => cursor.classList.remove("active"));
+
+      c.addEventListener("click", () => {
+
+        // 🔊 PLAY SOUND FOR EACH CANDLE CLICK
+        document.getElementById("candleSound").play();
+
+        c.classList.add("lit");
+        const litCount = document.querySelectorAll(".candle-wrap.lit").length;
+
+        if (litCount === total && !centerTitle.dataset.done) {
+          centerTitle.dataset.done = "true";
+
+          setTimeout(() => {
+            centerTitle.classList.add("fade-out");
+            instructionText.classList.add("fade-out");
+
+            setTimeout(() => {
+
+              newImage.classList.add("fade-in", "clickable");
+
+              // 🔊 SOUND WHEN WORD-DEF1 APPEARS
+              wordDef1.classList.add("visible");
+              document.getElementById("appearSound").play();
+
+              newImage.addEventListener("click", () => {
+                window.location.href = "DigitalAltar2.html";
+              });
+
+              wordDef1.addEventListener("click", () => {
+                if (!wordDef1.classList.contains("moved")) {
+                  wordDef1.classList.add("moved");
+                } else {
+                  wordDef1.style.zIndex = "9999";
+                  wordDef1.classList.remove("moved");
+                  setTimeout(() => {
+                    wordDef1.style.zIndex = "3";
+                  }, 1500);
+                }
+              });
+
+              cornerImage.src = CORNER_REPLACEMENT_SRC;
+
+            }, NEW_IMAGE_DELAY);
+          }, DELAY_MS);
+        }
+      }, { once: true });
+    });
+
+/* HINT follows cursor */
+const hint = document.querySelector(".idle-hint");
+document.addEventListener("mousemove", e => {
+  hint.style.left = (e.clientX + 40) + "px";
+  hint.style.top = (e.clientY - 30) + "px";
+});
+
+/* NORMAL + PANIC HINTS */
+let idleTimer;
+
+const hintMessages = [
+  "♡ I missed you ♡","Where did you go?",
+  "You left me waiting for so long...",
+  "Finally, you came back!","You were gone too long ♡",
+  "Never leave me again!","You stay longer each time"
+];
+
+const panicHints=[
+  "Why did you leave me?",
+  "It’s getting darker here...",
+  "Don’t abandon me...",
+  "Please move...",
+  "I’m scared when you’re gone",
+  "Everything feels empty...",
+  "You promised you'd stay..."
+];
+
+function inPanic() {
+  return document.body.classList.contains("panic1")
+      || document.body.classList.contains("panic2")
+      || document.body.classList.contains("panic3")
+      || document.body.classList.contains("panic4");
+}
+
+function showHint() {
+  hint.textContent = inPanic()
+    ? panicHints[Math.floor(Math.random()*panicHints.length)]
+    : hintMessages[Math.floor(Math.random()*hintMessages.length)];
+
+  hint.classList.add("show");
+}
+
+function hideHint() { hint.classList.remove("show"); }
+
+function resetTimer() {
+  hideHint();
+  clearTimeout(idleTimer);
+
+  idleTimer = setTimeout(showHint, inPanic() ? 400 : 1000);
+}
+
+document.addEventListener("mousemove", resetTimer);
+document.addEventListener("click", resetTimer);
+resetTimer();
+
+/* PANIC SYSTEM */
+(function(){
+  const body = document.body;
+  let idleTime = 0;
+
+  function resetPanic() {
+    idleTime = 0;
+    body.classList.remove("panic1","panic2","panic3","panic4");
+    hint.classList.remove("show");
+    removeAllSpawnedImages();
+  }
+
+  function escalatePanic() {
+    idleTime++;
+
+    if (idleTime === 10) {
+      body.classList.add("panic1");
+      hint.textContent = panicHints[Math.floor(Math.random()*panicHints.length)];
+      hint.classList.add("show");
+    }
+
+    if (idleTime === 15) {
+      body.classList.remove("panic1");
+      body.classList.add("panic2");
+    }
+
+    if (idleTime === 25) {
+      body.classList.remove("panic2");
+      body.classList.add("panic3");
+    }
+
+    if (idleTime === 35) {
+      body.classList.add("panic4");
+      hint.textContent = "PLEASE... come back.";
+      hint.classList.add("show");
+    }
+  }
+
+  document.addEventListener("mousemove", resetPanic);
+  document.addEventListener("click", resetPanic);
+  document.addEventListener("keydown", resetPanic);
+  document.addEventListener("touchstart", resetPanic);
+  setInterval(escalatePanic, 1000);
+})();
+
+/* IMAGE SPAWNER */
+const spawnImages = [
+  "WebP/Asset 49@600x.webp",
+  "WebP/Asset 51@600x.webp",
+  "WebP/Asset 52@600x.webp",
+  "WebP/Asset 53@600x.webp"
+];
+
+let spawnInterval = null;
+let spawnedCount = 0;
+const maxSpawn = 120;
+
+function startSpawnLoop() {
+  if (spawnInterval) return;
+
+  spawnInterval = setInterval(() => {
+    if (spawnedCount >= maxSpawn) return;
+    for (let i = 0; i < 4; i++) spawnRandomImage();
+  }, 300);
+}
+
+function stopSpawnLoop() {
+  clearInterval(spawnInterval);
+  spawnInterval = null;
+}
+
+function spawnRandomImage() {
+  const img = document.createElement("img");
+  img.src = spawnImages[Math.floor(Math.random()*spawnImages.length)];
+  img.classList.add("spawned-img");
+
+  img.onload = () => {
+    const w = img.width;
+    const h = img.height;
+    const x = Math.random() * window.innerWidth;
+    const y = Math.random() * window.innerHeight;
+
+    img.style.left = (x - w/2) + "px";
+    img.style.top  = (y - h/2) + "px";
+  };
+
+  document.body.appendChild(img);
+  spawnedCount++;
+}
+
+function removeAllSpawnedImages() {
+  document.querySelectorAll(".spawned-img").forEach(img => {
+    img.style.opacity = "0";
+    setTimeout(() => img.remove(), 200);
+  });
+  spawnedCount = 0;
+}
+
+const observer = new MutationObserver(() => {
+  if (document.body.classList.contains("panic2")) startSpawnLoop();
+  else stopSpawnLoop();
+});
+observer.observe(document.body, { attributes: true });
+
+</script>
+</body>
+</html>

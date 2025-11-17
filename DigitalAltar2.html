@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Ritual — Scene 2</title>
+
+  <style>
+    body {
+      margin: 0;
+      background: #ffffff;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      font-family: "Helvetica Neue", sans-serif;
+      overflow: hidden;
+      cursor: none;
+      transition: background 1s ease;
+    }
+
+    /* Cursor */
+    .custom-cursor {
+      position: fixed;
+      top: 0; left: 0;
+      transform: translate3d(-50%, -50%, 0);
+      pointer-events: none;
+      z-index: 10000;
+    }
+    .custom-cursor-inner {
+      width: 40px;
+      height: 40px;
+      background: url("Untitled-12.png") no-repeat center center / contain;
+      transition: transform 120ms ease;
+    }
+
+    .cursor-grow .custom-cursor-inner { transform: scale(1.7); }
+
+    .fade-in { opacity:1; }
+    .fade-out { opacity:0; }
+
+    /* UI images */
+    .about-image {
+      position: absolute;
+      top: 1vh; left: 1vw;
+      width: 3vw; max-width: 80px;
+      cursor: none;
+      z-index: 5;
+    }
+
+    .corner-image {
+      position: fixed;
+      top: 1vh; right: 1vw;
+      width: 20.5vw; max-width: 600px;
+      opacity: 0.9;
+      cursor: none;
+      z-index: 5;
+    }
+
+    /* Popup */
+    .popup-overlay {
+      position: fixed; inset: 0;
+      display:flex; justify-content:center; align-items:center;
+      opacity:0; pointer-events:none;
+      transition:opacity 120ms ease-out;
+      z-index:9999;
+    }
+    .popup-overlay.active { opacity:1; pointer-events:all; }
+
+    .popup-image { width:98vw; transform:scale(.98); }
+
+    /* Main pulse image */
+    .center-image {
+      position:absolute;
+      top:50%; left:50%;
+      transform:translate(-50%, -50%) scale(1);
+      width:70vw; max-width:600px;
+      z-index:10;
+      opacity:1;
+      transition:opacity .5s;
+    }
+
+    @keyframes pulse {
+      0%,100% { transform:translate(-50%, -50%) scale(1); }
+      25% { transform:translate(-50%, -50%) scale(1.3); }
+      50% { transform:translate(-50%, -50%) scale(.95); }
+      75% { transform:translate(-50%, -50%) scale(1.3); }
+    }
+
+    .pulse { animation:pulse .6s ease-in-out 2; }
+
+    /* Intermediates */
+    .intermediate-image {
+      position:absolute;
+      transform:translate(-50%, -50%);
+      width:60vw;
+      opacity:0;
+      transition:opacity .6s ease;
+      z-index:15;
+    }
+    .intermediate-image.visible { opacity:1; }
+
+    @keyframes midPulse {
+      0%,100% { transform:translate(-50%,-50%) scale(1); }
+      50% { transform:translate(-50%,-50%) scale(1.15); }
+    }
+    #intermediateImage2.pulse-mid { animation: midPulse 0.7s ease-in-out infinite; }
+
+    /* Post images */
+    .post-image {
+      position:absolute;
+      left:var(--x,50%); top:var(--y,50%);
+      width:var(--w,40vw);
+      transform:translate(-50%, -50%);
+      opacity:0; transition:opacity .8s ease;
+      z-index:11;
+    }
+    .post-image.fade-in { opacity:1; }
+
+    .bottom-center {
+      position:fixed;
+      bottom:2vh; left:50%;
+      transform:translateX(-50%);
+      width:13vw;
+      opacity:0;
+      transition:opacity .8s ease;
+      z-index:12;
+    }
+    .bottom-center.fade-in { opacity:1; }
+
+    /* word-def1 */
+    .word-def1 {
+      position:absolute;
+      top:53%; left:-12%;
+      transform:translate(-50%, -50%);
+      width:70vw; max-height:80vh;
+      opacity:0; pointer-events:none;
+      z-index:12;
+      transition:opacity 1.2s ease, left 1.2s ease;
+    }
+    .word-def1.visible { opacity:1; pointer-events:auto; }
+    .word-def1.moved { left:15%; z-index:9999; }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- SOUND -->
+  <audio id="postSound" src="boom1.mp3" preload="auto"></audio>
+
+  <!-- UI -->
+  <img src="WebP/Asset 2@600x.webp" class="about-image" id="aboutBtn">
+  <img src="WebP/Asset 27@600x.webp" class="corner-image" id="cornerImage">
+
+  <!-- Main pulse -->
+  <img src="WebP/Asset 20@600x.webp" class="center-image pulse" id="centerImage">
+
+  <!-- Intermediates -->
+  <img src="WebP/Asset 57@600x.webp" id="intermediateImage1"
+       class="intermediate-image"
+       style="top:50%; left:50%; transform:translate(-50%, -50%) scale(1.5);">
+
+  <img src="WebP/Asset 62@600x.webp" id="intermediateImage2"
+       class="intermediate-image"
+       style="top:75%; left:50%; transform:translate(-50%, -50%) scale(.9);">
+
+  <!-- Post images -->
+  <img src="WebP/Asset 23@600x.webp" id="nextCenter"
+       class="post-image fade-out" style="--x:50%;--y:51%;--w:60vw;">
+  <img src="WebP/Asset 22@600x.webp" id="nextLeft"
+       class="post-image fade-out" style="--x:50%;--y:54%;--w:50vw;">
+  <img src="WebP/Asset 24@600x.webp" id="nextRight"
+       class="post-image fade-out" style="--x:50%;--y:60%;--w:60vw;">
+  <img src="WebP/Asset 26@600x.webp" id="bottomImage"
+       class="bottom-center fade-out">
+
+  <!-- ⭐ Only this image transforms to Asset 34 -->
+  <img src="WebP/Asset 33@600x.webp" id="postExtra"
+       class="post-image fade-out"
+       style="--x:80%;--y:20%;--w:15vw;">
+
+  <!-- Word definition -->
+  <img src="WebP/Asset 64@600x.webp" id="word-def1" class="word-def1 fade-out">
+
+  <!-- Cursor -->
+  <div class="custom-cursor"><div class="custom-cursor-inner"></div></div>
+
+<script>
+/* Cursor movement */
+document.addEventListener("mousemove", e => {
+  document.querySelector(".custom-cursor").style.transform =
+    `translate(${e.clientX}px, ${e.clientY}px)`;
+});
+
+/* Elements */
+const pulseImg = document.getElementById("centerImage");
+const i1 = document.getElementById("intermediateImage1");
+const i2 = document.getElementById("intermediateImage2");
+
+const nextCenter = document.getElementById("nextCenter");
+const nextLeft = document.getElementById("nextLeft");
+const nextRight = document.getElementById("nextRight");
+const bottomImg = document.getElementById("bottomImage");
+
+const postExtra = document.getElementById("postExtra");
+const wordDef1 = document.getElementById("word-def1");
+const postSound = document.getElementById("postSound");
+
+/* Reveal intermediates */
+pulseImg.addEventListener("animationend", () => {
+  pulseImg.classList.add("fade-out");
+  setTimeout(() => {
+    i1.classList.add("visible");
+    i2.classList.add("visible");
+  }, 400);
+});
+
+/* Reveal post images */
+i2.addEventListener("click", () => {
+  i1.classList.remove("visible");
+  i2.classList.remove("visible");
+
+  postSound.play();
+
+  [nextCenter, nextLeft, nextRight, bottomImg, postExtra].forEach(img => {
+    img.classList.remove("fade-out");
+    img.classList.add("fade-in");
+  });
+
+  wordDef1.classList.add("visible");
+});
+
+/* ⭐ CLICK → fade out Asset 33 → swap to Asset 34 → fade in → redirect */
+postExtra.addEventListener("click", () => {
+
+  postExtra.classList.remove("fade-in");
+  postExtra.classList.add("fade-out");
+
+  setTimeout(() => {
+
+    /* Swap source */
+    postExtra.src = "WebP/Asset 34@600x.webp";
+
+    /* ⭐ EDIT SIZE OF ASSET 34 HERE ⭐ */
+    postExtra.style.width = "23vw";
+
+    postExtra.classList.remove("fade-out");
+    postExtra.classList.add("fade-in");
+
+    /* Redirect after 1s */
+    setTimeout(() => {
+      window.location.href = "DigitalAltar3.html";
+    }, 1000);
+
+  }, 800); // fade-out duration
+});
+
+</script>
+
+</body>
+</html>
